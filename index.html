@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>R2R Close & Controllership Cockpit | CA Darshan Majithia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --canvas: #FAFBFC;
+    --panel: #FFFFFF;
+    --border: #E5E7EB;
+    --border-soft: #F1F3F5;
+    --text: #111827;
+    --text-2: #4B5563;
+    --text-3: #9CA3AF;
+    --navy: #1A56DB;
+    --green: #0D9E6A;
+    --amber: #D97706;
+    --red: #DC2626;
+    --purple: #7C3AED;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--canvas);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+
+  .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+  /* ===== Layout ===== */
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 24px;
+    border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 20px;
+  }
+
+  .brand-mark {
+    width: 32px; height: 32px;
+    background: var(--navy);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-text strong { font-size: 13px; font-weight: 600; }
+  .brand-text span { font-size: 11px; color: var(--text-3); }
+
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    padding: 0 8px;
+    margin: 16px 0 8px;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-weight: 500;
+  }
+  .nav-item:hover { background: var(--border-soft); color: var(--text); }
+  .nav-item.active { background: rgba(26, 86, 219, 0.08); color: var(--navy); }
+  .nav-item .dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.5; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 8px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 11px;
+    color: var(--text-3);
+    line-height: 1.5;
+  }
+  .sidebar-footer strong { color: var(--text-2); display: block; font-weight: 600; font-size: 12px; }
+
+  /* ===== Main ===== */
+  .main { padding: 0; }
+
+  .topbar {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .topbar-title h1 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .topbar-title p {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+
+  .period-tabs {
+    display: flex;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .period-tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .period-tab.active {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .content { padding: 24px 32px 48px; }
+
+  /* ===== Alert strip ===== */
+  .alerts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .alert {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .alert-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .alert.amber .alert-icon { background: rgba(217, 119, 6, 0.1); color: var(--amber); }
+  .alert.red .alert-icon { background: rgba(220, 38, 38, 0.1); color: var(--red); }
+  .alert.green .alert-icon { background: rgba(13, 158, 106, 0.1); color: var(--green); }
+  .alert-body strong { display: block; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .alert-body span { font-size: 12px; color: var(--text-2); }
+
+  /* ===== KPI Cards ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi.navy::before { background: var(--navy); }
+  .kpi.green::before { background: var(--green); }
+  .kpi.amber::before { background: var(--amber); }
+  .kpi.red::before { background: var(--red); }
+  .kpi.purple::before { background: var(--purple); }
+
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .kpi-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .delta.up { color: var(--green); background: rgba(13, 158, 106, 0.08); }
+  .delta.down { color: var(--red); background: rgba(220, 38, 38, 0.08); }
+  .delta.neutral { color: var(--text-2); background: var(--border-soft); }
+
+  /* ===== Section grids ===== */
+  .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .panel-head h3 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .panel-head .sub {
+    font-size: 11px;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+
+  .legend {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  .chart-wrap { height: 220px; position: relative; }
+  .chart-wrap-tall { height: 280px; position: relative; }
+
+  /* ===== Tables ===== */
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--canvas);
+  }
+  th:first-child { border-top-left-radius: 6px; padding-left: 14px; }
+  th:last-child { border-top-right-radius: 6px; padding-right: 14px; text-align: right; }
+  th.center { text-align: center; }
+  td {
+    padding: 12px;
+    font-size: 12.5px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  td:first-child { padding-left: 14px; font-weight: 500; }
+  td:last-child { padding-right: 14px; text-align: right; }
+  td.center { text-align: center; }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.green { background: rgba(13, 158, 106, 0.1); color: var(--green); }
+  .badge.amber { background: rgba(217, 119, 6, 0.1); color: var(--amber); }
+  .badge.red { background: rgba(220, 38, 38, 0.1); color: var(--red); }
+  .badge.gray { background: var(--border-soft); color: var(--text-2); }
+  .badge.navy { background: rgba(26, 86, 219, 0.1); color: var(--navy); }
+
+  /* ===== Progress ===== */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 140px;
+  }
+  .progress {
+    flex: 1;
+    height: 6px;
+    background: var(--border-soft);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.amber { background: var(--amber); }
+  .progress-fill.red { background: var(--red); }
+  .progress-fill.navy { background: var(--navy); }
+  .progress-label { font-size: 11px; color: var(--text-2); font-weight: 600; min-width: 32px; text-align: right; }
+
+  /* ===== Close timeline ===== */
+  .close-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .close-day {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-soft);
+    gap: 12px;
+  }
+  .close-day:last-child { border-bottom: none; }
+  .close-day-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .close-day-task {
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .close-day-task small {
+    display: block;
+    color: var(--text-3);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .status-dot.done { background: var(--green); }
+  .status-dot.progress { background: var(--amber); }
+  .status-dot.pending { background: var(--text-3); opacity: 0.5; }
+
+  /* ===== Footer ===== */
+  .footer-note {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .footer-note strong { color: var(--text); font-weight: 600; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; }
+    .alerts { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .content { padding: 16px; }
+    .topbar { padding: 12px 16px; flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">DM</div>
+      <div class="brand-text">
+        <strong>R2R Cockpit</strong>
+        <span>CA Darshan Majithia</span>
+      </div>
+    </div>
+
+    <div class="nav-label">Modules</div>
+    <div class="nav-item active"><span class="dot"></span> Close & Reporting</div>
+    <div class="nav-item"><span class="dot"></span> Balance Sheet Health</div>
+    <div class="nav-item"><span class="dot"></span> Audit Management</div>
+    <div class="nav-item"><span class="dot"></span> Internal Controls</div>
+    <div class="nav-item"><span class="dot"></span> Process Excellence</div>
+
+    <div class="nav-label">Entities</div>
+    <div class="nav-item"><span class="dot"></span> UAE Holding</div>
+    <div class="nav-item"><span class="dot"></span> KSA Operating Co.</div>
+    <div class="nav-item"><span class="dot"></span> Group Consolidated</div>
+
+    <div class="sidebar-footer">
+      <strong>Period: April 2026</strong>
+      Close in progress, WD+4
+      <br>Reporting standard: IFRS
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>R2R Close & Controllership Cockpit</h1>
+        <p>Multi-entity month-end close, balance sheet integrity, audit management</p>
+      </div>
+      <div class="period-tabs">
+        <div class="period-tab">WTD</div>
+        <div class="period-tab active">MTD</div>
+        <div class="period-tab">QTD</div>
+        <div class="period-tab">YTD</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===== Alert Strip ===== -->
+      <div class="alerts">
+        <div class="alert amber">
+          <div class="alert-icon">!</div>
+          <div class="alert-body">
+            <strong>3 long-outstanding recon items</strong>
+            <span>Aged 90+ days, KSA entity, total exposure AED 142K</span>
+          </div>
+        </div>
+        <div class="alert red">
+          <div class="alert-icon">!</div>
+          <div class="alert-body">
+            <strong>Audit query pending response</strong>
+            <span>IFRS 16 lease modification, due in 2 days</span>
+          </div>
+        </div>
+        <div class="alert green">
+          <div class="alert-icon">&#10003;</div>
+          <div class="alert-body">
+            <strong>April close on track</strong>
+            <span>WD+4 of 6, all critical paths green</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== KPI Cards ===== -->
+      <div class="kpi-grid">
+        <div class="kpi navy">
+          <div class="kpi-label">Days to Close</div>
+          <div class="kpi-value num">6.0</div>
+          <div class="kpi-meta">
+            <span class="delta down">-2.0d</span>
+            <span>vs prior 12-mo avg</span>
+          </div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-label">Close Tasks Complete</div>
+          <div class="kpi-value num">87<span style="font-size:14px;color:var(--text-3);font-weight:500;">/124</span></div>
+          <div class="kpi-meta">
+            <span class="delta up">70%</span>
+            <span>WD+4 target met</span>
+          </div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-label">Open Recon Items</div>
+          <div class="kpi-value num">14</div>
+          <div class="kpi-meta">
+            <span class="delta neutral">3 aged 90+d</span>
+            <span>Total AED 198K</span>
+          </div>
+        </div>
+        <div class="kpi purple">
+          <div class="kpi-label">Automation Hours Saved</div>
+          <div class="kpi-value num">62<span style="font-size:14px;color:var(--text-3);font-weight:500;">h</span></div>
+          <div class="kpi-meta">
+            <span class="delta up">+18h</span>
+            <span>vs March</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Row 1: Close Timeline + Close Trend ===== -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>April Close Timeline</h3>
+              <div class="sub">Multi-entity, IFRS, Group Consolidation</div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span> Done</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span> In Progress</div>
+              <div class="legend-item"><span class="legend-dot" style="background:var(--text-3);opacity:0.5"></span> Pending</div>
+            </div>
+          </div>
+
+          <div class="close-timeline">
+            <div class="close-day">
+              <div class="close-day-label">WD-1</div>
+              <div class="close-day-task">Pre-close cutoff, AP/AR scrub<small>UAE + KSA, automated via JDE Data Access Studio</small></div>
+              <div><span class="status-dot done"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+1</div>
+              <div class="close-day-task">Accruals, prepayments, depreciation runs<small>Revenue recognition engine processed 412 bookings</small></div>
+              <div><span class="status-dot done"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+2</div>
+              <div class="close-day-task">Intercompany matching, FX revaluation<small>IC variances within 2K AED tolerance</small></div>
+              <div><span class="status-dot done"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+3</div>
+              <div class="close-day-task">Trial balance freeze, balance sheet recons<small>14 recons open, 3 escalated to controller</small></div>
+              <div><span class="status-dot done"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+4</div>
+              <div class="close-day-task">Group consolidation, stat-to-mgmt adjustments<small>In progress, target completion EOD</small></div>
+              <div><span class="status-dot progress"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+5</div>
+              <div class="close-day-task">Variance commentary, BS review pack<small>Pending TB sign-off</small></div>
+              <div><span class="status-dot pending"></span></div>
+            </div>
+            <div class="close-day">
+              <div class="close-day-label">WD+6</div>
+              <div class="close-day-task">CFO review, leadership distribution<small>Scheduled May 7, 14:00</small></div>
+              <div><span class="status-dot pending"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Days to Close Trend</h3>
+              <div class="sub">Last 12 months, group level</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="closeTrend"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ===== Row 2: Balance Sheet Recon Aging + Recon Categories ===== -->
+      <div class="grid-2-eq">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Balance Sheet Reconciliations</h3>
+              <div class="sub">Aging of open items, group level</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="reconAging"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Recon Status by Category</h3>
+              <div class="sub">14 open items, AED 198K total exposure</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th class="center">Open</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bank reconciliations</td>
+                <td class="center num">2</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:90%"></div></div><span class="progress-label">90%</span></div></td>
+              </tr>
+              <tr>
+                <td>Intercompany balances</td>
+                <td class="center num">3</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill amber" style="width:75%"></div></div><span class="progress-label">75%</span></div></td>
+              </tr>
+              <tr>
+                <td>Accruals &amp; provisions</td>
+                <td class="center num">4</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill amber" style="width:65%"></div></div><span class="progress-label">65%</span></div></td>
+              </tr>
+              <tr>
+                <td>Fixed assets &amp; ROU</td>
+                <td class="center num">1</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:95%"></div></div><span class="progress-label">95%</span></div></td>
+              </tr>
+              <tr>
+                <td>VAT &amp; tax accounts</td>
+                <td class="center num">2</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:88%"></div></div><span class="progress-label">88%</span></div></td>
+              </tr>
+              <tr>
+                <td>Suspense &amp; clearing</td>
+                <td class="center num">2</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill red" style="width:40%"></div></div><span class="progress-label">40%</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== Row 3: Long Outstanding Items ===== -->
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-head">
+          <div>
+            <h3>Long-Outstanding Reconciling Items</h3>
+            <div class="sub">Top exposures, 90+ days, requiring controller attention</div>
+          </div>
+          <span class="badge red">3 items, AED 142K</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Account</th>
+              <th>Entity</th>
+              <th>Category</th>
+              <th class="center">Aging</th>
+              <th>Owner</th>
+              <th>Exposure (AED)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Suspense, AP holding</td>
+              <td>KSA Operating Co.</td>
+              <td><span class="badge gray">Suspense</span></td>
+              <td class="center"><span class="badge red">128 days</span></td>
+              <td>AP Lead</td>
+              <td class="num">82,400</td>
+            </tr>
+            <tr>
+              <td>Vendor advance unmatched</td>
+              <td>UAE Holding</td>
+              <td><span class="badge gray">Accruals</span></td>
+              <td class="center"><span class="badge red">104 days</span></td>
+              <td>FBP</td>
+              <td class="num">38,200</td>
+            </tr>
+            <tr>
+              <td>IC reimbursement, KSA to UAE</td>
+              <td>KSA Operating Co.</td>
+              <td><span class="badge gray">Intercompany</span></td>
+              <td class="center"><span class="badge amber">94 days</span></td>
+              <td>FBP</td>
+              <td class="num">21,600</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===== Row 4: Audit + Controls ===== -->
+      <div class="grid-2-eq">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Audit Management</h3>
+              <div class="sub">External and internal, current cycle</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="auditStatus"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Internal Controls (ICFR)</h3>
+              <div class="sub">Control library status, current period</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Control Area</th>
+                <th class="center">Active</th>
+                <th class="center">Tested</th>
+                <th>Effectiveness</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Revenue recognition</td>
+                <td class="center num">12</td>
+                <td class="center num">12</td>
+                <td><span class="badge green">Effective</span></td>
+              </tr>
+              <tr>
+                <td>Procure to Pay</td>
+                <td class="center num">18</td>
+                <td class="center num">16</td>
+                <td><span class="badge green">Effective</span></td>
+              </tr>
+              <tr>
+                <td>Order to Cash</td>
+                <td class="center num">14</td>
+                <td class="center num">13</td>
+                <td><span class="badge amber">1 Deficiency</span></td>
+              </tr>
+              <tr>
+                <td>Treasury &amp; FX</td>
+                <td class="center num">8</td>
+                <td class="center num">8</td>
+                <td><span class="badge green">Effective</span></td>
+              </tr>
+              <tr>
+                <td>Period-end close</td>
+                <td class="center num">22</td>
+                <td class="center num">20</td>
+                <td><span class="badge green">Effective</span></td>
+              </tr>
+              <tr>
+                <td>Tax &amp; statutory</td>
+                <td class="center num">9</td>
+                <td class="center num">9</td>
+                <td><span class="badge green">Effective</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== Row 5: Process Excellence ===== -->
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Automation Impact</h3>
+              <div class="sub">Hours saved per close cycle</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="autoImpact"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Stat-to-Management Adjustments</h3>
+              <div class="sub">Current period adjustment register</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th class="center">Count</th>
+                <th>Amount (AED)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>IFRS 15 deferrals</td>
+                <td class="center num">8</td>
+                <td class="num">312,400</td>
+              </tr>
+              <tr>
+                <td>IFRS 16 lease adj.</td>
+                <td class="center num">3</td>
+                <td class="num">184,200</td>
+              </tr>
+              <tr>
+                <td>FX revaluation</td>
+                <td class="center num">5</td>
+                <td class="num">42,800</td>
+              </tr>
+              <tr>
+                <td>Provision adj.</td>
+                <td class="center num">4</td>
+                <td class="num">68,500</td>
+              </tr>
+              <tr>
+                <td>Other</td>
+                <td class="center num">2</td>
+                <td class="num">14,200</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Process KPIs</h3>
+              <div class="sub">R2R operational health</div>
+            </div>
+          </div>
+          <table>
+            <tbody>
+              <tr>
+                <td>First-time recon match</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:92%"></div></div><span class="progress-label">92%</span></div></td>
+              </tr>
+              <tr>
+                <td>Journal entries auto-posted</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill navy" style="width:78%"></div></div><span class="progress-label">78%</span></div></td>
+              </tr>
+              <tr>
+                <td>IC variance &lt; tolerance</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:96%"></div></div><span class="progress-label">96%</span></div></td>
+              </tr>
+              <tr>
+                <td>BS recon completion D+5</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill amber" style="width:84%"></div></div><span class="progress-label">84%</span></div></td>
+              </tr>
+              <tr>
+                <td>Audit query TAT &lt; 5d</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:90%"></div></div><span class="progress-label">90%</span></div></td>
+              </tr>
+              <tr>
+                <td>Close on time, 12-mo</td>
+                <td><div class="progress-wrap"><div class="progress"><div class="progress-fill green" style="width:100%"></div></div><span class="progress-label">100%</span></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== Footer note ===== -->
+      <div class="footer-note">
+        <strong>About this cockpit.</strong>
+        Built by <strong>CA Darshan Majithia</strong> as a portfolio piece illustrating how I structure R2R operations across multi-entity IFRS environments. Sample data only. Data model designed around month-end close, balance sheet integrity, audit management, internal controls, and automation impact, the five pillars of a controllership operating system. Hosted on GitHub Pages, source available on request.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Chart.js shared config
+  Chart.defaults.font.family = "'Inter', sans-serif";
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = '#4B5563';
+  Chart.defaults.plugins.legend.display = false;
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.backgroundColor = '#111827';
+  Chart.defaults.plugins.tooltip.titleFont = { size: 11, weight: '600' };
+  Chart.defaults.plugins.tooltip.bodyFont = { size: 11 };
+  Chart.defaults.plugins.tooltip.cornerRadius = 6;
+  Chart.defaults.plugins.tooltip.displayColors = false;
+
+  const grid = { color: '#F1F3F5', drawBorder: false };
+  const ticks = { color: '#9CA3AF', font: { size: 10 } };
+
+  // Days to Close Trend
+  new Chart(document.getElementById('closeTrend'), {
+    type: 'line',
+    data: {
+      labels: ['May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets: [{
+        label: 'Days to close',
+        data: [9.0, 8.5, 8.5, 8.0, 8.0, 7.5, 7.0, 7.5, 7.0, 6.5, 6.5, 6.0],
+        borderColor: '#1A56DB',
+        backgroundColor: 'rgba(26, 86, 219, 0.08)',
+        borderWidth: 2,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 3,
+        pointBackgroundColor: '#1A56DB',
+        pointBorderColor: '#FFFFFF',
+        pointBorderWidth: 1.5,
+        pointHoverRadius: 5,
+      },{
+        label: 'Target',
+        data: Array(12).fill(6),
+        borderColor: '#0D9E6A',
+        borderWidth: 1.5,
+        borderDash: [4,4],
+        pointRadius: 0,
+        fill: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { grid: grid, ticks: { ...ticks, callback: v => v + 'd' }, beginAtZero: false, suggestedMin: 4, suggestedMax: 10 },
+        x: { grid: { display: false }, ticks: ticks }
+      }
+    }
+  });
+
+  // Recon Aging
+  new Chart(document.getElementById('reconAging'), {
+    type: 'bar',
+    data: {
+      labels: ['0-30d','31-60d','61-90d','90+ days'],
+      datasets: [{
+        data: [8, 2, 1, 3],
+        backgroundColor: ['#0D9E6A','#1A56DB','#D97706','#DC2626'],
+        borderRadius: 6,
+        barPercentage: 0.55,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' open items' } }
+      },
+      scales: {
+        y: { grid: grid, ticks: { ...ticks, stepSize: 2 }, beginAtZero: true },
+        x: { grid: { display: false }, ticks: ticks }
+      }
+    }
+  });
+
+  // Audit Status
+  new Chart(document.getElementById('auditStatus'), {
+    type: 'bar',
+    data: {
+      labels: ['PBC delivered','Queries open','Findings raised','Findings closed','Recommendations remediated'],
+      datasets: [{
+        data: [142, 8, 4, 3, 11],
+        backgroundColor: ['#1A56DB','#D97706','#DC2626','#0D9E6A','#7C3AED'],
+        borderRadius: 6,
+        barPercentage: 0.6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: grid, ticks: ticks, beginAtZero: true },
+        y: { grid: { display: false }, ticks: { ...ticks, font: { size: 11 } } }
+      }
+    }
+  });
+
+  // Automation Impact
+  new Chart(document.getElementById('autoImpact'), {
+    type: 'bar',
+    data: {
+      labels: ['Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets: [{
+        data: [22, 28, 34, 41, 44, 62],
+        backgroundColor: '#7C3AED',
+        borderRadius: 6,
+        barPercentage: 0.55,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y + 'h saved' } }
+      },
+      scales: {
+        y: { grid: grid, ticks: { ...ticks, callback: v => v + 'h' }, beginAtZero: true },
+        x: { grid: { display: false }, ticks: ticks }
+      }
+    }
+  });
+
+  // Make period tabs interactive
+  document.querySelectorAll('.period-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.period-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+
+  // Make sidebar nav interactive
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      n.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
